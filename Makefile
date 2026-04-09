@@ -14,3 +14,6 @@ ingest:
 
 process:
 	poetry run python -m src.vectorforge.processing.spark_jobs.batch_embed
+
+api:
+	poetry run uvicorn src.vectorforge.api.search:app --reload
