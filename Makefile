@@ -17,3 +17,6 @@ process:
 
 api:
 	poetry run uvicorn src.vectorforge.api.search:app --reload
+
+ui:
+	poetry run streamlit run src/vectorforge/dashboard/app.py

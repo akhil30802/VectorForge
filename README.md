@@ -1,31 +1,91 @@
-# VectorForge — AI-Ready Finance Knowledge Engine
+# 🛡️ VectorForge: AI-Ready Finance Knowledge Engine
 
-![VectorForge Banner Placeholder](https://via.placeholder.com/1200x400?text=VectorForge)
+![Architecture](https://img.shields.io/badge/Architecture-Data%20Engineering%20%2B%20AI-blue)
+![Python](https://img.shields.io/badge/Python-3.10%2B-green)
+![PySpark](https://img.shields.io/badge/PySpark-Batch%20Processing-orange)
+![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-teal)
 
-> **VectorForge** is a scalable Data Engineering pipeline that ingests financial news, processes it intelligently (NLP chunking & embeddings), and builds a searchable Knowledge Base optimized for Retrieval-Augmented Generation (RAG).
+**VectorForge** is a scalable Data Engineering pipeline that ingests financial news, processes it via MapReduce (PySpark), embeds the content into vector space using HuggingFace Models, and stores it in ChromaDB for Semantic Search (RAG).
 
-Built on an 8GB-optimized stack, combining modern Data Engineering (Redpanda, PySpark, Airflow) with AI workflows (sentence-transformers, ChromaDB).
+This project was built to demonstrate modern data engineering practices on consumer hardware (optimised for 8GB RAM Apple Silicon).
 
-## 🚀 Features
-- **Multi-Source Ingestion**: Pulls streaming data from Finnhub, Alpha Vantage, Reddit, and local PDFs.
-- **Lightweight Event Streaming**: Uses Redpanda (C++ Kafka alternative) for low-overhead ingestion.
-- **Intelligent Processing**: Implements 3 chunking strategies (Fixed, Recursive, Semantic) via `PySpark` for scalable NLP text prep.
-- **Local Vector Search**: Embedded `sentence-transformers` models and `ChromaDB` for high-performance semantic search.
-- **Pipeline Orchestration**: Scheduled and monitored via Apache Airflow.
-- **Finance Search Engine UI**: A Streamlit dashboard to visualize pipeline health and query the vector space.
+## 📊 High-Level Architecture
 
-## 📐 Architecture
-
-*(Architecture diagram coming soon in Phase 4)*
-
-## 🛠️ Tech Stack
-- **Language**: Python 3.10+
-- **Ingestion**: Redpanda
-- **Processing**: PySpark, `sentence-transformers`, `BeautifulSoup`
-- **Storage**: ChromaDB (Vector), SQLite (Metadata)
-- **Orchestration**: Airflow (Standalone)
-- **API & UI**: FastAPI, Streamlit
+1. **Ingestion Layer:** Connects to Finnhub and AlphaVantage APIs to stream financial news. Data is validated via **Pydantic** strict schemas, and state is tracked via **SQLite** to prevent duplicates in future runs.
+2. **Message Broker Layer:** Pulled data is pushed to a **Redpanda** (Kafka-compatible) topic, buffering data securely for downstream consumption.
+3. **Processing Layer (PySpark):** A PySpark batch job (`local[*]`) mapped to your CPU cores reads from Redpanda. It performs multi-threaded Text Normalization and Recursive Text Chunking. 
+4. **Vector Generation:** The clean chunks are returned to the Driver node where a local `SentenceTransformer` (`all-MiniLM-L6-v2`) embedder generates representations on the fly.
+5. **Storage Layer:** Chunks and embeddings are upserted into an embedded **ChromaDB** vector database.
+6. **API & Orchestration:** A **FastAPI** server provides a semantic search endpoint (`/search`). An **Airflow DAG** (`vectorforge_pipeline.py`) demonstrates how the daily batch jobs are intended to be orchestrated in production.
+7. **Frontend UI:** A **Streamlit** dashboard allows visual inspection and manual querying of the AI Knowledge Graph.
 
 ---
 
-*This project is currently under active development (Phase 1).*
+## 🚀 Quickstart Guide
+
+### 1. Prerequisites
+- `docker` and `docker compose`
+- Python 3.10+
+
+### 2. Environment Setup
+
+Copy the environment template and insert your free API keys for Finnhub and AlphaVantage:
+```bash
+cp .env.example .env
+```
+
+Install the python dependencies into a virtual environment:
+```bash
+python -m venv env
+source env/bin/activate
+pip install pyspark chromadb sentence-transformers langchain-text-splitters fastapi uvicorn pydantic beautifulsoup4 praw requests confluent-kafka python-dotenv streamlit
+```
+
+### 3. Spin up Infrastructure (Redpanda)
+```bash
+docker compose up -d
+```
+
+### 4. Run the Pipeline
+
+**Step A: Ingest RAW Data**
+```bash
+make ingest
+# (or) python -m src.vectorforge.ingestion.run_ingestion
+```
+
+**Step B: Process via PySpark & Embed (ChromaDB)**
+```bash
+make process
+# (or) python -m src.vectorforge.processing.spark_jobs.batch_embed
+```
+
+**Step C: Start the Search API**
+```bash
+make api
+# (or) python -m uvicorn src.vectorforge.api.search:app --reload
+```
+
+---
+
+## 🖥️ Streamlit Dashboard
+
+To search the processed knowledge visually without interacting with Swagger endpoints:
+
+1. Ensure the `make api` background server is running!
+2. Open a new terminal and run:
+```bash
+make ui
+# (or) python -m streamlit run src.vectorforge.dashboard.app.py
+```
+3. Open `http://localhost:8501` to start querying!
+
+---
+
+## 💼 Skills Demonstrated
+- **Data Streaming:** Redpanda (Kafka).
+- **Batch Processing:** Apache Spark (PySpark).
+- **AI / NLP Integration:** HuggingFace `SentenceTransformers`, Local Embeddings.
+- **Vector Databases:** ChromaDB.
+- **Software Engineering:** OOP, Abstract Base Classes, Pydantic data validation.
+- **Orchestration:** Apache Airflow DAG design.
