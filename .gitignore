@@ -49,6 +49,9 @@ data/vector_db/
 *.sqlite3
 spark-warehouse/
 Airflow/logs/
-
+logs/
+airflow.cfg
+airflow.db*
+standalone_admin_password.txt
 # macOS
 .DS_Store
