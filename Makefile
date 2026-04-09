@@ -11,3 +11,6 @@ down:
 
 ingest:
 	poetry run python -m src.vectorforge.ingestion.run_ingestion
+
+process:
+	poetry run python -m src.vectorforge.processing.spark_jobs.batch_embed
