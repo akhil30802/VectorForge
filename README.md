@@ -41,30 +41,17 @@ source env/bin/activate
 pip install pyspark chromadb sentence-transformers langchain-text-splitters fastapi uvicorn pydantic beautifulsoup4 praw requests confluent-kafka python-dotenv streamlit
 ```
 
-### 3. Spin up Infrastructure (Redpanda)
+### 3. Start the Platform
+We have bundled the Airflow Orchestration, FastAPI Backend, Redpanda infrastructure, and Streamlit Dashboard into a single background manager script.
 ```bash
-docker compose up -d
+./start.sh
 ```
 
-### 4. Run the Pipeline
+- **Airflow:** Running in background on `http://localhost:8080` (Check `airflow_startup.log` for admin password).
+- **Streamlit:** Runs automatically on `http://localhost:8501`.
+- **FastAPI:** Exposes the VectorSearch engine on port 8000.
 
-**Step A: Ingest RAW Data**
-```bash
-make ingest
-# (or) python -m src.vectorforge.ingestion.run_ingestion
-```
-
-**Step B: Process via PySpark & Embed (ChromaDB)**
-```bash
-make process
-# (or) python -m src.vectorforge.processing.spark_jobs.batch_embed
-```
-
-**Step C: Start the Search API**
-```bash
-make api
-# (or) python -m uvicorn src.vectorforge.api.search:app --reload
-```
+*(To shut down the servers, simply hit `Ctrl+C` in the terminal and background processes will cleanly terminate).*
 
 ---
 
