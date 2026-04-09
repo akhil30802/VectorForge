@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "vectorforge"
+version = "0.1.0"
+description = "AI-Ready Finance Knowledge Engine"
+authors = ["Akhil Sahu <akhil.sahu30@outlook.com>"]
+readme = "README.md"
+packages = [{include = "vectorforge", from = "src"}]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+pydantic = "^2.6.0"
+beautifulsoup4 = "^4.12.3"
+praw = "^7.7.1"
+requests = "^2.31.0"
+confluent-kafka = "^2.3.0"
+python-dotenv = "^1.0.1"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,30 @@
+services:
+  redpanda:
+    image: redpandadata/redpanda:latest
+    container_name: vectorforge_redpanda
+    command:
+      - redpanda
+      - start
+      - --smp 1
+      - --memory 512M
+      - --reserve-memory 0M
+      - --overprovisioned
+      - --kafka-addr OUTSIDE://0.0.0.0:9092,INTERNAL://0.0.0.0:29092
+      - --advertise-kafka-addr OUTSIDE://localhost:9092,INTERNAL://redpanda:29092
+    ports:
+      - 9092:9092
+      - 29092:29092
+      - 8081:8081
+      - 8082:8082
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    networks:
+      - vectorforge_net
+
+volumes:
+  redpanda_data:
+
+
+networks:
+  vectorforge_net:
+    driver: bridge
